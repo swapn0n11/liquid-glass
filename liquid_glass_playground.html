@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: #0a0a0f;
+    color: #e8e8f0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── animated mesh bg ─── */
+  .bg-mesh {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 30%, #1a0a3e 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 80% 70%, #0a2a1a 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 60% 20%, #2a1a0a 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 30% 80%, #0a1a3a 0%, transparent 70%),
+      #0a0a0f;
+    animation: meshShift 12s ease-in-out infinite alternate;
+  }
+  @keyframes meshShift {
+    0% { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(40deg); }
+  }
+
+  /* floating orbs behind glass */
+  .orb {
+    position: fixed; border-radius: 50%; z-index: 1; pointer-events: none;
+    animation: orbFloat linear infinite;
+    filter: blur(0px);
+  }
+  @keyframes orbFloat {
+    0% { transform: translate(0,0) scale(1); }
+    25% { transform: translate(30px, -40px) scale(1.05); }
+    50% { transform: translate(-20px, 20px) scale(0.97); }
+    75% { transform: translate(40px, 30px) scale(1.03); }
+    100% { transform: translate(0,0) scale(1); }
+  }
+
+  /* ─── layout ─── */
+  .wrapper {
+    position: relative; z-index: 2;
+    max-width: 1100px; margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ─── hero header ─── */
+  .hero-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .hero-title {
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, #fff 30%, rgba(255,255,255,0.4));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  .hero-sub {
+    font-size: 16px; color: rgba(255,255,255,0.5);
+    max-width: 480px; line-height: 1.6;
+    font-weight: 400; margin-bottom: 48px;
+  }
+
+  /* ─── nav tabs ─── */
+  .tab-row {
+    display: flex; gap: 4px; margin-bottom: 36px;
+    background: rgba(255,255,255,0.04);
+    border: 0.5px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 4px;
+    width: fit-content;
+  }
+  .tab {
+    padding: 8px 20px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    color: rgba(255,255,255,0.4);
+    transition: all 0.2s; border: none;
+    background: transparent; font-family: 'Syne', sans-serif;
+  }
+  .tab.active {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 0.5px solid rgba(255,255,255,0.15);
+  }
+
+  /* ─── sections ─── */
+  .section { display: none; }
+  .section.visible { display: block; }
+
+  /* ─── learn section ─── */
+  .learn-grid {
+    display: grid; gap: 16px;
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 700px) { .learn-grid { grid-template-columns: 1fr; } }
+
+  .concept-card {
+    background: rgba(255,255,255,0.04);
+    border: 0.5px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 24px;
+    transition: border-color 0.3s;
+    cursor: default;
+  }
+  .concept-card:hover { border-color: rgba(255,255,255,0.2); }
+
+  .concept-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .concept-title {
+    font-size: 17px; font-weight: 700;
+    color: #fff; margin-bottom: 8px;
+  }
+  .concept-desc {
+    font-size: 13px; line-height: 1.65;
+    color: rgba(255,255,255,0.5); font-weight: 400;
+  }
+  .concept-prop {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; color: rgba(140,200,255,0.7);
+    margin-top: 12px; padding: 8px 12px;
+    background: rgba(100,160,255,0.06);
+    border-radius: 8px; border-left: 2px solid rgba(100,160,255,0.3);
+  }
+
+  /* live demo strip */
+  .demo-strip {
+    margin: 24px 0 8px;
+    display: flex; align-items: center; gap: 16px;
+    font-size: 13px; color: rgba(255,255,255,0.4);
+  }
+  .pill-demo {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .pill {
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+  }
+
+  /* ─── anatomy diagram ─── */
+  .anatomy-wrap {
+    position: relative; height: 300px;
+    background: rgba(255,255,255,0.02);
+    border: 0.5px solid rgba(255,255,255,0.08);
+    border-radius: 20px; margin: 24px 0;
+    overflow: hidden;
+  }
+  .anatomy-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 30% 40%, rgba(120,80,255,0.4) 0%, transparent 50%),
+      radial-gradient(circle at 70% 60%, rgba(80,200,140,0.3) 0%, transparent 45%),
+      radial-gradient(circle at 50% 20%, rgba(255,140,80,0.25) 0%, transparent 40%);
+  }
+  .anatomy-glass {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 220px; height: 140px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 0.5px solid rgba(255,255,255,0.25);
+    box-shadow:
+      0 0 0 0.5px rgba(255,255,255,0.05) inset,
+      0 8px 32px rgba(0,0,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .anatomy-label {
+    position: absolute; font-family: 'Space Mono', monospace;
+    font-size: 10px; color: rgba(255,255,255,0.5);
+    white-space: nowrap;
+  }
+  .anatomy-line {
+    position: absolute; background: rgba(255,255,255,0.15);
+  }
+
+  /* ─── playground ─── */
+  .playground-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 800px) { .playground-layout { grid-template-columns: 1fr; } }
+
+  .controls-panel {
+    background: rgba(255,255,255,0.03);
+    border: 0.5px solid rgba(255,255,255,0.08);
+    border-radius: 20px; padding: 24px;
+    position: sticky; top: 20px;
+  }
+  .controls-title {
+    font-size: 14px; font-weight: 700;
+    color: rgba(255,255,255,0.8); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ctrl-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(120,200,120,0.8);
+  }
+
+  .ctrl-group { margin-bottom: 20px; }
+  .ctrl-label {
+    font-size: 11px; font-weight: 600;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase; letter-spacing: 0.12em;
+    margin-bottom: 8px; font-family: 'Space Mono', monospace;
+  }
+  .ctrl-row {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ctrl-row input[type=range] {
+    flex: 1; height: 4px; border-radius: 2px;
+    appearance: none; cursor: pointer;
+    background: rgba(255,255,255,0.1);
+    outline: none; border: none;
+  }
+  .ctrl-row input[type=range]::-webkit-slider-thumb {
+    appearance: none; width: 14px; height: 14px;
+    border-radius: 50%; background: #fff;
+    cursor: pointer; border: none;
+  }
+  .ctrl-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; color: rgba(255,255,255,0.5);
+    min-width: 36px; text-align: right;
+  }
+  .ctrl-row input[type=color] {
+    width: 32px; height: 24px; border-radius: 6px;
+    border: 0.5px solid rgba(255,255,255,0.15);
+    cursor: pointer; padding: 0; background: none;
+  }
+  .ctrl-row select {
+    flex: 1; background: rgba(255,255,255,0.06);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.7); border-radius: 8px;
+    padding: 6px 10px; font-size: 12px;
+    font-family: 'Syne', sans-serif; outline: none; cursor: pointer;
+  }
+  .ctrl-row select option { background: #1a1a2e; }
+
+  /* checkboxes */
+  .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .check-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: rgba(255,255,255,0.5);
+    cursor: pointer; user-select: none;
+  }
+  .check-box {
+    width: 16px; height: 16px; border-radius: 4px;
+    border: 0.5px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.04);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.15s;
+  }
+  .check-box.checked {
+    background: rgba(255,255,255,0.15);
+    border-color: rgba(255,255,255,0.35);
+  }
+  .check-box.checked::after {
+    content: ''; width: 8px; height: 5px;
+    border-left: 1.5px solid #fff; border-bottom: 1.5px solid #fff;
+    transform: rotate(-45deg) translateY(-1px);
+  }
+
+  .btn-primary {
+    width: 100%; padding: 12px;
+    background: rgba(255,255,255,0.08);
+    border: 0.5px solid rgba(255,255,255,0.15);
+    border-radius: 12px; color: #fff;
+    font-size: 13px; font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer; transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { background: rgba(255,255,255,0.14); }
+  .btn-secondary {
+    width: 100%; padding: 10px;
+    background: transparent;
+    border: 0.5px solid rgba(255,255,255,0.08);
+    border-radius: 10px; color: rgba(255,255,255,0.4);
+    font-size: 12px; font-family: 'Syne', sans-serif;
+    cursor: pointer; transition: all 0.2s; margin-top: 6px;
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.15); color: rgba(255,255,255,0.6); }
+
+  /* ─── preview canvas ─── */
+  .preview-area {
+    border-radius: 20px; overflow: hidden;
+    border: 0.5px solid rgba(255,255,255,0.08);
+    min-height: 500px; position: relative;
+  }
+  .preview-bg {
+    position: absolute; inset: 0;
+    transition: background 0.6s;
+  }
+  .preview-orb {
+    position: absolute; border-radius: 50%;
+    pointer-events: none;
+  }
+  .drag-hint {
+    position: absolute; bottom: 16px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px; color: rgba(255,255,255,0.2);
+    font-family: 'Space Mono', monospace;
+    pointer-events: none;
+  }
+  #glass-component {
+    position: absolute; cursor: grab;
+    user-select: none; transition: box-shadow 0.2s;
+  }
+  #glass-component:active { cursor: grabbing; }
+  #glass-inner {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px; padding: 20px;
+    pointer-events: none;
+  }
+  .glass-icon {
+    font-size: 28px; opacity: 0.8;
+  }
+  .glass-text {
+    font-size: 13px; font-weight: 700;
+    color: rgba(255,255,255,0.9); text-align: center;
+  }
+  .glass-sub {
+    font-size: 11px; color: rgba(255,255,255,0.5);
+    font-family: 'Space Mono', monospace; text-align: center;
+  }
+
+  /* ─── code panel ─── */
+  .code-section { margin-top: 20px; }
+  .code-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .code-title {
+    font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.6);
+  }
+  .copy-btn {
+    padding: 6px 14px; border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 0.5px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.4); font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); }
+  .copy-btn.copied { color: rgba(120,220,120,0.8); border-color: rgba(120,220,120,0.3); }
+
+  pre {
+    background: rgba(0,0,0,0.4);
+    border: 0.5px solid rgba(255,255,255,0.06);
+    border-radius: 14px; padding: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11.5px; line-height: 1.7;
+    overflow-x: auto; color: rgba(255,255,255,0.7);
+    white-space: pre; tab-size: 2;
+  }
+  .t-prop { color: rgba(150,200,255,0.9); }
+  .t-val { color: rgba(180,255,160,0.9); }
+  .t-comment { color: rgba(255,255,255,0.25); }
+  .t-key { color: rgba(255,180,100,0.9); }
+
+  /* ─── examples section ─── */
+  .examples-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px; margin-bottom: 32px;
+  }
+  .example-card {
+    border-radius: 16px; overflow: hidden;
+    border: 0.5px solid rgba(255,255,255,0.08);
+    cursor: pointer; transition: transform 0.2s, border-color 0.2s;
+    position: relative; height: 200px;
+  }
+  .example-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
+  .example-card-bg { position: absolute; inset: 0; }
+  .example-card-glass {
+    position: absolute; border-radius: 12px;
+  }
+  .example-label {
+    position: absolute; bottom: 12px; left: 12px; right: 12px;
+    font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.7);
+  }
+  .example-sublabel {
+    font-size: 10px; color: rgba(255,255,255,0.35);
+    font-family: 'Space Mono', monospace; margin-top: 2px;
+  }
+
+  /* section title */
+  .section-title {
+    font-size: 22px; font-weight: 800; color: #fff;
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    font-size: 14px; color: rgba(255,255,255,0.4);
+    margin-bottom: 28px; font-weight: 400;
+  }
+
+  /* layer diagram */
+  .layer-diagram {
+    display: flex; flex-direction: column; gap: 3px;
+    margin: 20px 0;
+  }
+  .layer {
+    padding: 10px 16px; border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+    cursor: default; transition: all 0.2s;
+  }
+  .layer:hover { transform: translateX(4px); }
+  .layer-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; opacity: 0.5; min-width: 16px;
+  }
+  .layer-desc { font-size: 11px; opacity: 0.6; margin-left: auto; font-weight: 400; }
+
+  /* tooltip */
+  .tooltip {
+    position: fixed; z-index: 999;
+    background: rgba(20,20,30,0.95);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 10px 14px;
+    font-size: 12px; color: rgba(255,255,255,0.8);
+    pointer-events: none; opacity: 0;
+    transition: opacity 0.15s; max-width: 220px;
+    font-family: 'Space Mono', monospace;
+    line-height: 1.5;
+  }
+
+  .divider {
+    height: 0.5px; background: rgba(255,255,255,0.06);
+    margin: 16px 0;
+  }
+
+</style>
+
+<div class="bg-mesh"></div>
+
+<!-- floating orbs (will be injected via JS too) -->
+<div class="orb" id="orb1" style="width:300px;height:300px;top:10%;left:5%;background:radial-gradient(circle,rgba(120,60,255,0.35),transparent 70%);animation-duration:18s;"></div>
+<div class="orb" id="orb2" style="width:400px;height:400px;top:40%;right:0%;background:radial-gradient(circle,rgba(60,180,120,0.3),transparent 70%);animation-duration:22s;animation-delay:-7s;"></div>
+<div class="orb" id="orb3" style="width:250px;height:250px;bottom:10%;left:30%;background:radial-gradient(circle,rgba(255,120,60,0.25),transparent 70%);animation-duration:15s;animation-delay:-3s;"></div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<div class="wrapper">
+  <!-- header -->
+  <div class="hero-label">CSS visual effects / 2025</div>
+  <h1 class="hero-title">Liquid Glass</h1>
+  <p class="hero-sub">The frosted, refractive aesthetic dominating modern UI. Understand the physics, build it yourself.</p>
+
+  <!-- tabs -->
+  <div class="tab-row">
+    <button class="tab active" onclick="switchTab('learn')">Learn</button>
+    <button class="tab" onclick="switchTab('playground')">Playground</button>
+    <button class="tab" onclick="switchTab('examples')">Examples</button>
+  </div>
+
+  <!-- ═══ LEARN SECTION ═══ -->
+  <div class="section visible" id="tab-learn">
+    <div class="section-title">How it actually works</div>
+    <p class="section-sub">Liquid glass is a stack of CSS properties working together. Each layer does something specific.</p>
+
+    <!-- layer diagram -->
+    <div class="layer-diagram">
+      <div class="layer" style="background:rgba(255,80,80,0.08);border:0.5px solid rgba(255,80,80,0.2);" data-tip="The outermost shell. Controls shape, positioning, dimensions. This is just normal CSS box model stuff.">
+        <span class="layer-num">5</span>
+        <span style="color:rgba(255,140,140,0.9);">Box Model</span>
+        <span class="layer-desc">width · height · border-radius · position</span>
+      </div>
+      <div class="layer" style="background:rgba(255,180,60,0.08);border:0.5px solid rgba(255,180,60,0.2);" data-tip="border adds the glass edge. box-shadow creates depth and the glow. These make it look physical.">
+        <span class="layer-num">4</span>
+        <span style="color:rgba(255,200,100,0.9);">Borders & Shadows</span>
+        <span class="layer-desc">border · box-shadow · outline</span>
+      </div>
+      <div class="layer" style="background:rgba(100,200,120,0.08);border:0.5px solid rgba(100,200,120,0.2);" data-tip="rgba background tints the glass. Keeps it transparent so the backdrop shows through. Lower alpha = more see-through.">
+        <span class="layer-num">3</span>
+        <span style="color:rgba(140,220,160,0.9);">Background Fill</span>
+        <span class="layer-desc">background: rgba() · opacity</span>
+      </div>
+      <div class="layer" style="background:rgba(100,160,255,0.1);border:0.5px solid rgba(100,160,255,0.25);" data-tip="backdrop-filter is the magic. It applies effects to whatever is BEHIND the element. blur() creates the frosted look, saturate() punches up color richness, brightness() controls lightness.">
+        <span class="layer-num">2</span>
+        <span style="color:rgba(140,190,255,0.9);">Backdrop Filter ✦</span>
+        <span class="layer-desc">blur() · saturate() · brightness() · contrast()</span>
+      </div>
+      <div class="layer" style="background:rgba(200,100,255,0.08);border:0.5px solid rgba(200,100,255,0.2);" data-tip="What's actually behind the glass element. The richer and more colorful, the better the glass effect reads. Solid backgrounds kill the effect.">
+        <span class="layer-num">1</span>
+        <span style="color:rgba(210,160,255,0.9);">Background Content</span>
+        <span class="layer-desc">gradients · images · other elements</span>
+      </div>
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.25);font-family:'Space Mono',monospace;margin-bottom:32px;">↑ hover each layer to see what it does</p>
+
+    <!-- concept cards -->
+    <div class="learn-grid">
+      <div class="concept-card">
+        <div class="concept-tag">Core Property</div>
+        <div class="concept-title">backdrop-filter</div>
+        <div class="concept-desc">Applies CSS filters to the area behind an element, not the element itself. This is fundamentally different from filter — it blurs what you see through the glass, not the glass itself.</div>
+        <div class="concept-prop">backdrop-filter: blur(20px) saturate(180%);</div>
+      </div>
+
+      <div class="concept-card">
+        <div class="concept-tag">The Tint</div>
+        <div class="concept-title">rgba background</div>
+        <div class="concept-desc">A semi-transparent background color overlaid on the blurred backdrop. White (255,255,255) gives a frosted/milky feel. Colored tints create colored glass. The alpha channel is your transparency dial.</div>
+        <div class="concept-prop">background: rgba(255, 255, 255, 0.08);</div>
+      </div>
+
+      <div class="concept-card">
+        <div class="concept-tag">The Edge</div>
+        <div class="concept-title">Border & highlight</div>
+        <div class="concept-desc">Real glass has refraction at edges. Simulate it with a 0.5–1px semi-transparent white border. Add an inset box-shadow for the inner highlight — this sells the physical glass illusion.</div>
+        <div class="concept-prop">border: 0.5px solid rgba(255,255,255,0.25);<br>box-shadow: 0 0 0 0.5px rgba(255,255,255,0.1) inset;</div>
+      </div>
+
+      <div class="concept-card">
+        <div class="concept-tag">Depth & Shadow</div>
+        <div class="concept-title">Outer shadows</div>
+        <div class="concept-desc">Shadows ground the element in space. Layer multiple shadows: one for ambient depth, one for a glow or tinted shadow that picks up from the background colors. This makes it feel like it's floating.</div>
+        <div class="concept-prop">box-shadow: 0 8px 32px rgba(0,0,0,0.3),<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0 0 80px rgba(120,80,255,0.1);</div>
+      </div>
+
+      <div class="concept-card" style="grid-column: 1/-1;">
+        <div class="concept-tag">Performance gotcha</div>
+        <div class="concept-title">backdrop-filter is GPU-expensive</div>
+        <div class="concept-desc">Every element with backdrop-filter triggers a composited layer. Too many on screen = frame rate murder. The browser has to render the blurred composite for each one. Apple's hardware handles it fine but be intentional. Use will-change: backdrop-filter sparingly, and never put backdrop-filter on elements that animate position rapidly without isolating them in their own stacking context.</div>
+        <div class="concept-prop">/* Good: isolate with */ isolation: isolate;<br>/* Avoid: blurring 100 items simultaneously */</div>
+      </div>
+    </div>
+
+    <!-- live property demo -->
+    <div style="margin-top:32px;">
+      <div class="section-title" style="font-size:18px;">Live property breakdown</div>
+      <p class="section-sub" style="font-size:13px;">Hover each property to see it highlighted on the demo element.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;">
+      <div>
+        <div style="position:relative;height:260px;background:
+          radial-gradient(circle at 30% 30%,rgba(120,60,255,0.6),transparent 50%),
+          radial-gradient(circle at 70% 70%,rgba(60,200,120,0.5),transparent 50%),
+          radial-gradient(circle at 50% 80%,rgba(255,120,60,0.4),transparent 40%),
+          #111;border-radius:16px;overflow:hidden;border:0.5px solid rgba(255,255,255,0.08);">
+          <div id="live-demo-el" style="
+            position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+            width:160px;height:100px;border-radius:16px;
+            background:rgba(255,255,255,0.08);
+            backdrop-filter:blur(20px) saturate(180%);
+            -webkit-backdrop-filter:blur(20px) saturate(180%);
+            border:0.5px solid rgba(255,255,255,0.25);
+            box-shadow:0 0 0 0.5px rgba(255,255,255,0.1) inset,0 8px 32px rgba(0,0,0,0.3);
+            transition:all 0.4s;
+            display:flex;align-items:center;justify-content:center;
+          ">
+            <span style="font-size:11px;color:rgba(255,255,255,0.5);font-family:'Space Mono',monospace;">glass</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="prop-toggle" data-prop="blur" style="padding:10px 14px;border-radius:10px;border:0.5px solid rgba(255,255,255,0.08);cursor:pointer;transition:all 0.2s;font-size:12px;color:rgba(255,255,255,0.5);" onmouseenter="highlightProp(this,'blur')" onmouseleave="clearHighlight()">
+          <span style="color:rgba(140,190,255,0.8);font-family:'Space Mono',monospace;font-size:11px;">backdrop-filter: blur()</span><br>
+          <span style="font-size:11px;margin-top:3px;display:block;">Controls frosting amount. Higher = more opaque blur.</span>
+        </div>
+        <div class="prop-toggle" data-prop="saturate" style="padding:10px 14px;border-radius:10px;border:0.5px solid rgba(255,255,255,0.08);cursor:pointer;transition:all 0.2s;font-size:12px;color:rgba(255,255,255,0.5);" onmouseenter="highlightProp(this,'saturate')" onmouseleave="clearHighlight()">
+          <span style="color:rgba(180,255,140,0.8);font-family:'Space Mono',monospace;font-size:11px;">backdrop-filter: saturate()</span><br>
+          <span style="font-size:11px;margin-top:3px;display:block;">Pumps color vibrancy behind the glass. Makes colors pop.</span>
+        </div>
+        <div class="prop-toggle" data-prop="bg" style="padding:10px 14px;border-radius:10px;border:0.5px solid rgba(255,255,255,0.08);cursor:pointer;transition:all 0.2s;font-size:12px;color:rgba(255,255,255,0.5);" onmouseenter="highlightProp(this,'bg')" onmouseleave="clearHighlight()">
+          <span style="color:rgba(255,200,100,0.8);font-family:'Space Mono',monospace;font-size:11px;">background: rgba()</span><br>
+          <span style="font-size:11px;margin-top:3px;display:block;">The semi-transparent tint layer. Adjust alpha for opacity.</span>
+        </div>
+        <div class="prop-toggle" data-prop="border" style="padding:10px 14px;border-radius:10px;border:0.5px solid rgba(255,255,255,0.08);cursor:pointer;transition:all 0.2s;font-size:12px;color:rgba(255,255,255,0.5);" onmouseenter="highlightProp(this,'border')" onmouseleave="clearHighlight()">
+          <span style="color:rgba(255,140,140,0.8);font-family:'Space Mono',monospace;font-size:11px;">border + inset shadow</span><br>
+          <span style="font-size:11px;margin-top:3px;display:block;">Creates the glass edge refraction & inner highlight.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PLAYGROUND SECTION ═══ -->
+  <div class="section" id="tab-playground">
+    <div class="section-title">Build your glass</div>
+    <p class="section-sub">Tweak every property. Drag the component around the canvas. Copy the generated CSS.</p>
+
+    <div class="playground-layout">
+      <!-- controls -->
+      <div class="controls-panel">
+        <div class="controls-title"><div class="ctrl-dot"></div>Controls</div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Blur</div>
+          <div class="ctrl-row">
+            <input type="range" id="p-blur" min="0" max="80" value="20" oninput="updateGlass()">
+            <span class="ctrl-val" id="v-blur">20px</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Saturate</div>
+          <div class="ctrl-row">
+            <input type="range" id="p-sat" min="50" max="300" value="180" oninput="updateGlass()">
+            <span class="ctrl-val" id="v-sat">180%</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Brightness</div>
+          <div class="ctrl-row">
+            <input type="range" id="p-bright" min="50" max="200" value="100" oninput="updateGlass()">
+            <span class="ctrl-val" id="v-bright">100%</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Background Alpha</div>
+          <div class="ctrl-row">
+            <input type="range" id="p-alpha" min="0" max="40" value="8" oninput="updateGlass()">
+            <span class="ctrl-val" id="v-alpha">0.08</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Border Opacity</div>
+          <div class="ctrl-row">
+            <input type="range" id="p-border" min="0" max="80" value="25" oninput="updateGlass()">
+            <span class="ctrl-val" id="v-border">0.25</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Border Radius</div>
+          <div class="ctrl-row">
+            <input type="range" id="p-radius" min="0" max="60" value="20" oninput="updateGlass()">
+            <span class="ctrl-val" id="v-radius">20px</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Shadow Depth</div>
+          <div class="ctrl-row">
+            <input type="range" id="p-shadow" min="0" max="80" value="32" oninput="updateGlass()">
+            <span class="ctrl-val" id="v-shadow">32px</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Component Size</div>
+          <div class="ctrl-row">
+            <input type="range" id="p-size" min="80" max="300" value="180" oninput="updateGlass()">
+            <span class="ctrl-val" id="v-size">180px</span>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Tint Color</div>
+          <div class="ctrl-row">
+            <input type="color" id="p-tint" value="#ffffff" oninput="updateGlass()">
+            <select id="p-tint-preset" onchange="applyTintPreset()">
+              <option value="">Custom</option>
+              <option value="#ffffff">White (classic)</option>
+              <option value="#aaddff">Blue tint</option>
+              <option value="#ffddaa">Warm amber</option>
+              <option value="#aaffcc">Mint</option>
+              <option value="#ffaadd">Pink</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Background Scene</div>
+          <div class="ctrl-row">
+            <select id="p-scene" onchange="updateScene()">
+              <option value="purple">Purple nebula</option>
+              <option value="ocean">Ocean depth</option>
+              <option value="sunset">Sunset fire</option>
+              <option value="matrix">Digital green</option>
+              <option value="candy">Candy gradient</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label">Extra Effects</div>
+          <div class="check-grid">
+            <label class="check-item" onclick="toggleCheck('fx-noise')">
+              <div class="check-box" id="fx-noise"></div>
+              <span>Grain texture</span>
+            </label>
+            <label class="check-item" onclick="toggleCheck('fx-glow')">
+              <div class="check-box" id="fx-glow"></div>
+              <span>Edge glow</span>
+            </label>
+            <label class="check-item" onclick="toggleCheck('fx-pulse')">
+              <div class="check-box" id="fx-pulse"></div>
+              <span>Pulse anim</span>
+            </label>
+            <label class="check-item" onclick="toggleCheck('fx-dark')">
+              <div class="check-box" id="fx-dark"></div>
+              <span>Dark glass</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <button class="btn-primary" onclick="copyCSS()">Copy CSS</button>
+        <button class="btn-secondary" onclick="randomize()">Randomize</button>
+      </div>
+
+      <!-- preview -->
+      <div>
+        <div class="preview-area" id="preview-area">
+          <div class="preview-bg" id="preview-bg"></div>
+          <!-- orbs in preview -->
+          <div class="preview-orb" id="p-orb1" style="width:200px;height:200px;top:0%;left:10%;background:radial-gradient(circle,rgba(140,80,255,0.7),transparent 65%);"></div>
+          <div class="preview-orb" id="p-orb2" style="width:220px;height:220px;top:30%;right:5%;background:radial-gradient(circle,rgba(80,200,150,0.6),transparent 65%);"></div>
+          <div class="preview-orb" id="p-orb3" style="width:160px;height:160px;bottom:10%;left:40%;background:radial-gradient(circle,rgba(255,130,70,0.6),transparent 65%);"></div>
+
+          <!-- draggable glass component -->
+          <div id="glass-component" style="top:120px;left:50%;transform:translateX(-50%);width:180px;height:180px;border-radius:20px;">
+            <div id="glass-inner">
+              <div class="glass-icon">⬡</div>
+              <div class="glass-text">Glass Component</div>
+              <div class="glass-sub">drag me</div>
+            </div>
+          </div>
+
+          <div class="drag-hint">drag the component</div>
+        </div>
+
+        <!-- generated code -->
+        <div class="code-section">
+          <div class="code-header">
+            <div class="code-title">Generated CSS</div>
+            <button class="copy-btn" id="copy-btn" onclick="copyCSS()">copy</button>
+          </div>
+          <pre id="code-output"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ EXAMPLES SECTION ═══ -->
+  <div class="section" id="tab-examples">
+    <div class="section-title">Presets & use cases</div>
+    <p class="section-sub">Click any example to load it in the playground.</p>
+
+    <div class="examples-grid" id="examples-grid"></div>
+
+    <div style="margin-top:8px;padding:20px;background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.08);border-radius:16px;">
+      <div style="font-size:14px;font-weight:700;color:rgba(255,255,255,0.7);margin-bottom:8px;">When to use liquid glass</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:rgba(120,220,120,0.7);margin-bottom:6px;font-family:'Space Mono',monospace;">✓ USE WHEN</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.45);line-height:1.7;">Rich, colorful backgrounds exist<br>Small overlay components (cards, HUDs)<br>Modal dialogs & notifications<br>Navigation bars<br>Context menus</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:rgba(255,120,100,0.7);margin-bottom:6px;font-family:'Space Mono',monospace;">✗ AVOID WHEN</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.45);line-height:1.7;">Background is plain/solid<br>Text readability is critical<br>Many elements layered together<br>Old/low-end devices<br>High-contrast accessibility required</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const scenes = {
+  purple: 'radial-gradient(ellipse at 20% 30%,rgba(120,60,255,0.8),transparent 55%),radial-gradient(ellipse at 80% 70%,rgba(60,180,120,0.6),transparent 55%),radial-gradient(ellipse at 60% 10%,rgba(200,80,255,0.5),transparent 40%),#0d0a1a',
+  ocean: 'radial-gradient(ellipse at 30% 60%,rgba(20,140,200,0.9),transparent 55%),radial-gradient(ellipse at 70% 20%,rgba(80,220,180,0.7),transparent 50%),radial-gradient(ellipse at 50% 90%,rgba(10,60,120,0.8),transparent 50%),#050e1a',
+  sunset: 'radial-gradient(ellipse at 50% 80%,rgba(255,60,20,0.9),transparent 50%),radial-gradient(ellipse at 80% 30%,rgba(255,160,20,0.8),transparent 50%),radial-gradient(ellipse at 20% 20%,rgba(180,20,140,0.6),transparent 50%),#1a0505',
+  matrix: 'radial-gradient(ellipse at 40% 40%,rgba(40,200,80,0.7),transparent 55%),radial-gradient(ellipse at 80% 80%,rgba(20,100,60,0.8),transparent 50%),radial-gradient(ellipse at 10% 70%,rgba(80,255,120,0.5),transparent 45%),#030a05',
+  candy: 'radial-gradient(ellipse at 20% 40%,rgba(255,80,200,0.8),transparent 50%),radial-gradient(ellipse at 80% 60%,rgba(80,160,255,0.7),transparent 50%),radial-gradient(ellipse at 50% 10%,rgba(255,220,80,0.6),transparent 45%),#0f0515'
+};
+
+const fxState = { 'fx-noise': false, 'fx-glow': false, 'fx-pulse': false, 'fx-dark': false };
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['learn','playground','examples'][i] === name);
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.getElementById('tab-'+name).classList.add('visible');
+}
+
+function hex2rgb(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return [r,g,b];
+}
+
+function updateGlass() {
+  const blur = document.getElementById('p-blur').value;
+  const sat = document.getElementById('p-sat').value;
+  const bright = document.getElementById('p-bright').value;
+  const alpha = document.getElementById('p-alpha').value;
+  const borderOp = document.getElementById('p-border').value;
+  const radius = document.getElementById('p-radius').value;
+  const shadow = document.getElementById('p-shadow').value;
+  const size = document.getElementById('p-size').value;
+  const tint = document.getElementById('p-tint').value;
+
+  document.getElementById('v-blur').textContent = blur+'px';
+  document.getElementById('v-sat').textContent = sat+'%';
+  document.getElementById('v-bright').textContent = bright+'%';
+  document.getElementById('v-alpha').textContent = (alpha/100).toFixed(2);
+  document.getElementById('v-border').textContent = (borderOp/100).toFixed(2);
+  document.getElementById('v-radius').textContent = radius+'px';
+  document.getElementById('v-shadow').textContent = shadow+'px';
+  document.getElementById('v-size').textContent = size+'px';
+
+  const [r,g,b] = hex2rgb(tint);
+  const alphaF = (alpha/100).toFixed(2);
+  const borderF = (borderOp/100).toFixed(2);
+  const isDark = fxState['fx-dark'];
+  const bgAlpha = isDark ? (alpha/100 * 0.3).toFixed(2) : alphaF;
+  const bgRgb = isDark ? '0,0,0' : `${r},${g},${b}`;
+
+  const el = document.getElementById('glass-component');
+
+  let bdFilter = `blur(${blur}px) saturate(${sat}%) brightness(${bright}%)`;
+  let boxShadow = `0 0 0 0.5px rgba(${r},${g},${b},0.12) inset, 0 ${Math.round(shadow/4)}px ${shadow}px rgba(0,0,0,0.35)`;
+
+  if (fxState['fx-glow']) {
+    boxShadow += `, 0 0 ${Math.round(shadow*1.5)}px rgba(${r},${g},${b},0.25)`;
+  }
+
+  let extra = '';
+  if (fxState['fx-pulse']) {
+    el.style.animation = 'glassPulse 3s ease-in-out infinite';
+    if (!document.getElementById('pulse-style')) {
+      const s = document.createElement('style');
+      s.id = 'pulse-style';
+      s.textContent = '@keyframes glassPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}';
+      document.head.appendChild(s);
+    }
+  } else {
+    el.style.animation = '';
+  }
+
+  el.style.cssText = `
+    position: absolute;
+    top: ${el.style.top || '120px'};
+    left: ${el.style.left || '50%'};
+    transform: ${el.style.transform || 'translateX(-50%)'};
+    width: ${size}px;
+    height: ${size}px;
+    border-radius: ${radius}px;
+    background: rgba(${bgRgb}, ${bgAlpha});
+    backdrop-filter: ${bdFilter};
+    -webkit-backdrop-filter: ${bdFilter};
+    border: 0.5px solid rgba(${r},${g},${b},${borderF});
+    box-shadow: ${boxShadow};
+    cursor: grab;
+    user-select: none;
+    transition: box-shadow 0.2s;
+  `;
+
+  updateCode(blur, sat, bright, bgRgb, bgAlpha, r, g, b, borderF, shadow, radius);
+}
+
+function updateCode(blur, sat, bright, bgRgb, bgAlpha, r, g, b, borderF, shadow, radius) {
+  const shadow1 = Math.round(shadow/4);
+  const glow = fxState['fx-glow'] ? `,\n    0 0 ${Math.round(shadow*1.5)}px rgba(${r},${g},${b},0.25)` : '';
+
+  document.getElementById('code-output').innerHTML =
+    `<span class="t-comment">/* Liquid Glass Component */</span>\n` +
+    `.glass {\n` +
+    `  <span class="t-prop">background</span>: <span class="t-val">rgba(${bgRgb}, ${bgAlpha})</span>;\n` +
+    `  <span class="t-prop">backdrop-filter</span>: <span class="t-val">blur(${blur}px) saturate(${sat}%) brightness(${bright}%)</span>;\n` +
+    `  <span class="t-prop">-webkit-backdrop-filter</span>: <span class="t-val">blur(${blur}px) saturate(${sat}%) brightness(${bright}%)</span>;\n` +
+    `  <span class="t-prop">border</span>: <span class="t-val">0.5px solid rgba(${r},${g},${b},${borderF})</span>;\n` +
+    `  <span class="t-prop">border-radius</span>: <span class="t-val">${radius}px</span>;\n` +
+    `  <span class="t-prop">box-shadow</span>:\n` +
+    `    <span class="t-val">0 0 0 0.5px rgba(${r},${g},${b},0.1) inset</span>,\n` +
+    `    <span class="t-val">0 ${shadow1}px ${shadow}px rgba(0,0,0,0.35)</span>${glow};\n` +
+    `}`;
+}
+
+function updateScene() {
+  const scene = document.getElementById('p-scene').value;
+  document.getElementById('preview-bg').style.background = scenes[scene];
+}
+
+function applyTintPreset() {
+  const val = document.getElementById('p-tint-preset').value;
+  if (val) document.getElementById('p-tint').value = val;
+  updateGlass();
+}
+
+function toggleCheck(id) {
+  fxState[id] = !fxState[id];
+  const el = document.getElementById(id);
+  el.classList.toggle('checked', fxState[id]);
+  updateGlass();
+}
+
+function copyCSS() {
+  const pre = document.getElementById('code-output');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function randomize() {
+  document.getElementById('p-blur').value = Math.round(Math.random()*60+5);
+  document.getElementById('p-sat').value = Math.round(Math.random()*200+80);
+  document.getElementById('p-bright').value = Math.round(Math.random()*100+70);
+  document.getElementById('p-alpha').value = Math.round(Math.random()*25+3);
+  document.getElementById('p-border').value = Math.round(Math.random()*50+10);
+  document.getElementById('p-radius').value = Math.round(Math.random()*50);
+  document.getElementById('p-shadow').value = Math.round(Math.random()*60+10);
+  document.getElementById('p-size').value = Math.round(Math.random()*150+100);
+  const hue = Math.round(Math.random()*360);
+  const hex = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
+  document.getElementById('p-tint').value = hex;
+  const scenes2 = ['purple','ocean','sunset','matrix','candy'];
+  document.getElementById('p-scene').value = scenes2[Math.floor(Math.random()*scenes2.length)];
+  updateScene();
+  updateGlass();
+}
+
+/* drag logic */
+let dragging = false, startX, startY, origX, origY;
+const gc = document.getElementById('glass-component');
+
+gc.addEventListener('mousedown', e => {
+  dragging = true;
+  const rect = gc.getBoundingClientRect();
+  const area = document.getElementById('preview-area').getBoundingClientRect();
+  startX = e.clientX; startY = e.clientY;
+  origX = rect.left - area.left; origY = rect.top - area.top;
+  gc.style.transform = 'none';
+  gc.style.left = origX+'px'; gc.style.top = origY+'px';
+  e.preventDefault();
+});
+document.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - startX, dy = e.clientY - startY;
+  const area = document.getElementById('preview-area');
+  const areaRect = area.getBoundingClientRect();
+  const w = parseInt(gc.style.width)||180, h = parseInt(gc.style.height)||180;
+  const nx = Math.max(0, Math.min(areaRect.width - w, origX + dx));
+  const ny = Math.max(0, Math.min(areaRect.height - h, origY + dy));
+  gc.style.left = nx+'px'; gc.style.top = ny+'px';
+});
+document.addEventListener('mouseup', () => { dragging = false; });
+
+/* learn prop highlight */
+function highlightProp(el, prop) {
+  el.style.background = 'rgba(255,255,255,0.06)';
+  el.style.borderColor = 'rgba(255,255,255,0.2)';
+  const d = document.getElementById('live-demo-el');
+  if (prop==='blur') d.style.backdropFilter = 'blur(60px) saturate(180%)';
+  else if (prop==='saturate') d.style.backdropFilter = 'blur(20px) saturate(400%)';
+  else if (prop==='bg') d.style.background = 'rgba(255,255,255,0.35)';
+  else if (prop==='border') { d.style.border = '3px solid rgba(255,255,255,0.8)'; d.style.boxShadow = '0 0 0 3px rgba(255,255,255,0.3) inset, 0 8px 32px rgba(0,0,0,0.3)'; }
+}
+function clearHighlight() {
+  document.querySelectorAll('.prop-toggle').forEach(el => {
+    el.style.background = ''; el.style.borderColor = '';
+  });
+  const d = document.getElementById('live-demo-el');
+  d.style.backdropFilter = 'blur(20px) saturate(180%)';
+  d.style.background = 'rgba(255,255,255,0.08)';
+  d.style.border = '0.5px solid rgba(255,255,255,0.25)';
+  d.style.boxShadow = '0 0 0 0.5px rgba(255,255,255,0.1) inset, 0 8px 32px rgba(0,0,0,0.3)';
+}
+
+/* tooltip on learn section */
+document.querySelectorAll('[data-tip]').forEach(el => {
+  el.addEventListener('mouseenter', e => {
+    const t = document.getElementById('tooltip');
+    t.textContent = el.getAttribute('data-tip');
+    t.style.opacity = '1';
+    t.style.left = (e.clientX + 12)+'px';
+    t.style.top = (e.clientY + 12)+'px';
+  });
+  el.addEventListener('mousemove', e => {
+    const t = document.getElementById('tooltip');
+    t.style.left = (e.clientX + 12)+'px';
+    t.style.top = (e.clientY + 12)+'px';
+  });
+  el.addEventListener('mouseleave', () => {
+    document.getElementById('tooltip').style.opacity = '0';
+  });
+});
+
+/* examples section */
+const presets = [
+  { name: 'Classic Apple', sub: 'iOS-style frosted', blur:20, sat:180, bright:100, alpha:8, border:25, radius:20, shadow:32, tint:'#ffffff', size:180, scene:'purple' },
+  { name: 'Dark Glass', sub: 'Deep & moody', blur:40, sat:120, bright:70, alpha:12, border:12, radius:16, shadow:48, tint:'#000000', size:180, scene:'ocean', darkfx:true },
+  { name: 'Neon Tint', sub: 'Cyberpunk vibes', blur:15, sat:250, bright:110, alpha:15, border:40, radius:12, shadow:60, tint:'#44aaff', size:200, scene:'matrix' },
+  { name: 'Warm Amber', sub: 'Cozy & golden', blur:25, sat:160, bright:115, alpha:10, border:20, radius:24, shadow:28, tint:'#ffcc66', size:160, scene:'sunset' },
+  { name: 'Ultra Blur', sub: 'Maximum frost', blur:80, sat:200, bright:105, alpha:6, border:15, radius:30, shadow:40, tint:'#ffffff', size:220, scene:'candy' },
+  { name: 'Subtle Ghost', sub: 'Almost invisible', blur:8, sat:110, bright:98, alpha:4, border:8, radius:8, shadow:16, tint:'#ffffff', size:140, scene:'purple' },
+];
+
+const grid = document.getElementById('examples-grid');
+presets.forEach(p => {
+  const [r,g,b] = hex2rgb(p.tint);
+  const alphaF = (p.alpha/100).toFixed(2);
+  const borderF = (p.border/100).toFixed(2);
+  const div = document.createElement('div');
+  div.className = 'example-card';
+  const bgScene = scenes[p.scene];
+  div.innerHTML = `
+    <div class="example-card-bg" style="background:${bgScene}"></div>
+    <div class="example-card-glass" style="
+      top:50%;left:50%;transform:translate(-50%,-50%);
+      width:90px;height:60px;
+      background:rgba(${r},${g},${b},${alphaF});
+      backdrop-filter:blur(${p.blur}px) saturate(${p.sat}%);
+      -webkit-backdrop-filter:blur(${p.blur}px) saturate(${p.sat}%);
+      border:0.5px solid rgba(${r},${g},${b},${borderF});
+      border-radius:${p.radius/1.5}px;
+      box-shadow:0 ${Math.round(p.shadow/4)}px ${p.blur*1.2}px rgba(0,0,0,0.3);
+    "></div>
+    <div class="example-label">${p.name}<div class="example-sublabel">${p.sub}</div></div>
+  `;
+  div.onclick = () => loadPreset(p);
+  grid.appendChild(div);
+});
+
+function loadPreset(p) {
+  document.getElementById('p-blur').value = p.blur;
+  document.getElementById('p-sat').value = p.sat;
+  document.getElementById('p-bright').value = p.bright;
+  document.getElementById('p-alpha').value = p.alpha;
+  document.getElementById('p-border').value = p.border;
+  document.getElementById('p-radius').value = p.radius;
+  document.getElementById('p-shadow').value = p.shadow;
+  document.getElementById('p-size').value = p.size;
+  document.getElementById('p-tint').value = p.tint;
+  document.getElementById('p-scene').value = p.scene;
+  if (p.darkfx) { fxState['fx-dark'] = true; document.getElementById('fx-dark').classList.add('checked'); }
+  updateScene();
+  updateGlass();
+  switchTab('playground');
+}
+
+/* init */
+updateScene();
+updateGlass();
+</script>
+</html>
